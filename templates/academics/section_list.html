@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Sections — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Sections</h1>
+    <a class="btn btn-dark" href="{% url 'academics:section_create' %}">Create Section</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-3"><input name="q" value="{{ q }}" class="form-control" placeholder="Search section / branch…"></div>
+    <div class="col-6 col-md-2"><select name="department" class="form-select"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if request.GET.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.code }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="branch" class="form-select"><option value="">All branches</option>{% for b in branches %}<option value="{{ b.pk }}" {% if request.GET.branch == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.code }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="semester" class="form-select"><option value="">All semesters</option>{% for s in semesters %}<option value="{{ s.pk }}" {% if request.GET.semester == s.pk|stringformat:'s' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-4 col-md-1">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-4 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-4 col-md-1"><a class="btn btn-outline-secondary w-100" href="{% url 'academics:section_list' %}">Clear</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.name }}">Section</a></th><th><a href="?{{ sort_links.branch }}">Branch</a></th><th>Department</th><th><a href="?{{ sort_links.semester }}">Semester</a></th><th><a href="?{{ sort_links.capacity }}">Capacity</a></th><th><a href="?{{ sort_links.status }}">Status</a></th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in page_obj %}
+        <tr><td>{{ s.name }}</td><td>{{ s.branch.code }}</td><td>{{ s.branch.department.code }}</td><td>{{ s.semester }}</td><td>{{ s.capacity }}</td>
+        <td>{% include 'includes/active_badge.html' with is_active=s.is_active %}</td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{% url 'academics:section_edit' s.pk %}">Edit</a>
+        <form method="post" action="{% url 'academics:section_toggle_active' s.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if s.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if s.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+    {% empty %}<tr><td colspan="7" class="text-muted text-center py-4">No sections match your search.</td></tr>{% endfor %}
+    </tbody></table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

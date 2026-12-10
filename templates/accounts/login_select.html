@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — SmartAttend{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="h3 fw-bold mb-2 text-center">Login to SmartAttend</h1>
+    <p class="text-muted text-center mb-4">Choose your portal — each role signs in separately.</p>
+
+    <div class="row g-3 justify-content-center">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h2 class="h5">Student</h2>
+                    <p class="text-muted small">View your attendance and enrolments.</p>
+                    <a class="btn btn-dark" href="{% url 'accounts:student_login' %}">Student Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h2 class="h5">Faculty</h2>
+                    <p class="text-muted small">Manage your classes and sessions.</p>
+                    <a class="btn btn-dark" href="{% url 'accounts:faculty_login' %}">Faculty Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h2 class="h5">HOD</h2>
+                    <p class="text-muted small">Oversee your department only.</p>
+                    <a class="btn btn-dark" href="{% url 'accounts:hod_login' %}">HOD Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <h2 class="h5">Admin</h2>
+                    <p class="text-muted small">Complete system management.</p>
+                    <a class="btn btn-dark" href="{% url 'accounts:admin_login' %}">Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

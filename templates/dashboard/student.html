@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard — SmartAttend{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Student Dashboard</h1>
+        <p class="text-muted mb-0">
+            Welcome, {{ user.get_full_name|default:user.username }}
+            {% if profile %}· {{ profile.usn }} · {{ profile.department.code }} — {{ profile.branch.code }}{% if enrollment %} · {{ enrollment.section }} · {{ enrollment.semester }}{% endif %}{% endif %}
+        </p>
+    </div>
+    {% if profile %}
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-dark" href="{% url 'students:profile' %}">Manage Profile</a>
+        <a class="btn btn-success btn-lg" href="{% url 'attendance:scanner' %}">📷 Scan QR</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if profile %}
+<div class="card sa-guide shadow-sm mb-4"><div class="card-body">
+    <h2 class="h6 mb-2">👋 How to mark attendance</h2>
+    <ol class="mb-0 small">
+        <li>In class, tap the green <strong>📷 Scan QR</strong> button above.</li>
+        <li>Scan the QR shown by your faculty, enter your <strong>USN</strong>, and show your face to the camera.</li>
+        <li>That's it — you will see <strong>“Attendance marked PRESENT”</strong>. Your percentage below updates automatically.</li>
+    </ol>
+</div></div>
+
+{% if overall_shortage %}
+<div class="alert alert-warning" role="alert">
+    <strong>⚠ Attendance shortage warning:</strong>
+    your overall attendance is {{ overall_percentage }}%, below the {{ shortage_threshold|floatformat:0 }}% expected level. Please attend upcoming classes regularly.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Overall attendance</div>
+            <div class="fs-2 fw-bold">{{ overall_percentage }}%</div>
+            <div class="progress" role="progressbar" aria-valuenow="{{ overall_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar {% if overall_shortage %}bg-warning{% else %}bg-success{% endif %}" style="width:{{ overall_percentage }}%"></div>
+            </div>
+            <div class="form-text">Attended ÷ finalized classes conducted</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Classes conducted (finalized)</div><div class="fs-2 fw-bold">{{ finalized_conducted }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Classes attended</div><div class="fs-2 fw-bold text-success">{{ classes_attended }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Classes missed</div><div class="fs-2 fw-bold text-danger">{{ classes_missed }}</div>
+    </div></div></div>
+</div>
+
+<h2 class="h4 mb-3">Subject-wise Attendance</h2>
+{% if subject_stats %}
+<div class="row g-3 mb-4">
+    {% for s in subject_stats %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h3 class="h6 mb-0">{{ s.subject.name }}</h3>
+                        <div class="text-muted small">{{ s.subject.code }}</div>
+                    </div>
+                    <div class="fs-4 fw-bold">{{ s.percentage }}%</div>
+                </div>
+                <div class="progress mt-3" role="progressbar" aria-valuenow="{{ s.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar {{ s.bar_class }}" style="width:{{ s.percentage }}%"></div>
+                </div>
+                <div class="row text-center mt-3 small">
+                    <div class="col-4"><div class="text-muted">Conducted</div><strong>{{ s.conducted }}</strong></div>
+                    <div class="col-4"><div class="text-muted">Attended</div><strong class="text-success">{{ s.attended }}</strong></div>
+                    <div class="col-4"><div class="text-muted">Absences</div><strong class="text-danger">{{ s.absences }}</strong></div>
+                </div>
+                {% if s.shortage %}
+                <div class="alert alert-warning py-1 px-2 mt-3 mb-0 small">⚠ Below {{ shortage_threshold|floatformat:0 }}% — shortage risk</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h3 class="h6">Overall: Attended vs Missed</h3>
+            <div class="chart-box"><canvas id="overallChart"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h3 class="h6">Attendance % by Subject</h3>
+            <div class="chart-box"><canvas id="subjectChart"></canvas></div>
+        </div></div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">No finalized classes yet. Your subject attendance will appear here once faculty close sessions for your registered classes.</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <h2 class="h5">Recent Attendance History</h2>
+        {% if recent_records %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Date</th><th>Subject</th><th>Section</th><th>Method</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for record in recent_records %}
+                    <tr>
+                        <td class="text-nowrap">{{ record.session.date }}</td>
+                        <td>{{ record.session.class_assignment.subject.code }} — {{ record.session.class_assignment.subject.name }}</td>
+                        <td>{{ record.session.class_assignment.section }}</td>
+                        <td>{{ record.get_method_display }}</td>
+                        <td><span class="badge text-bg-{% if record.status == 'PRESENT' %}success{% elif record.status == 'ABSENT' %}danger{% elif record.status == 'LATE' %}warning{% else %}info{% endif %}">{{ record.get_status_display }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No attendance records yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <h2 class="h5">Absent Class Dates</h2>
+        {% if absent_records %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Date</th><th>Subject</th><th>Section</th><th></th></tr></thead>
+                <tbody>
+                {% for record in absent_records %}
+                    <tr>
+                        <td class="text-nowrap">{{ record.session.date }}</td>
+                        <td>{{ record.session.class_assignment.subject.code }}</td>
+                        <td>{{ record.session.class_assignment.section }}</td>
+                        <td><a class="btn btn-sm btn-outline-dark" href="{% url 'attendance:correction_request' record.pk %}">Request Correction</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No absences recorded. Keep it up!</p>
+        {% endif %}
+    </div>
+</div>
+
+<script id="studentChartData" type="application/json">{{ chart_data_json|safe }}</script>
+{% else %}
+<div class="alert alert-warning">Your student profile is not configured yet. Please contact the administrator.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/student_dashboard_charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Semesters — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Semesters</h1>
+    <a class="btn btn-dark" href="{% url 'academics:semester_create' %}">Create Semester</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search e.g. 2026-27 or 3…"></div>
+    <div class="col-6 col-md-3"><select name="academic_year" class="form-select"><option value="">All years</option>{% for y in academic_years %}<option value="{{ y }}" {% if request.GET.academic_year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-6 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-6 col-md-2"><a class="btn btn-outline-secondary w-100" href="{% url 'academics:semester_list' %}">Clear</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.number }}">Semester</a></th><th><a href="?{{ sort_links.year }}">Academic Year</a></th><th><a href="?{{ sort_links.status }}">Status</a></th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in page_obj %}
+        <tr><td>Semester {{ s.semester_number }}</td><td>{{ s.academic_year }}</td>
+        <td>{% include 'includes/active_badge.html' with is_active=s.is_active %}</td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{% url 'academics:semester_edit' s.pk %}">Edit</a>
+        <form method="post" action="{% url 'academics:semester_toggle_active' s.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if s.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if s.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">No semesters match your search.</td></tr>{% endfor %}
+    </tbody></table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Attendance Reports — SmartAttend{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/faculty_dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Historical Attendance Reports</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-dark" href="{% url 'faculty:export_csv' %}?{% if pagination_query %}{{ pagination_query }}&{% endif %}">⬇ Export CSV</a>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:faculty_dashboard' %}">← Dashboard</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <h2 class="h6">Attendance by Date</h2>
+    <div class="chart-box"><canvas id="byDateChart"></canvas></div>
+</div></div>
+<script id="byDateData" type="application/json">{{ by_date_json|safe }}</script>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card faculty-stat faculty-stat--indigo h-100"><div class="card-body"><div class="stat-label">Sessions (filtered)</div><div class="stat-value">{{ total_sessions }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card faculty-stat faculty-stat--teal h-100"><div class="card-body"><div class="stat-label">Completed</div><div class="stat-value">{{ completed_sessions }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card faculty-stat faculty-stat--violet h-100"><div class="card-body"><div class="stat-label">Ongoing</div><div class="stat-value">{{ ongoing_sessions }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card faculty-stat faculty-stat--amber h-100"><div class="card-body"><div class="stat-label">Records</div><div class="stat-value">{{ total_records }}</div></div></div></div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-3"><input name="q" value="{{ q }}" class="form-control" placeholder="Search subject, section, topic…"></div>
+    <div class="col-6 col-md-2"><select name="subject" class="form-select"><option value="">All subjects</option>{% for s in subjects %}<option value="{{ s.pk }}" {% if request.GET.subject == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.code }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="branch" class="form-select"><option value="">All branches</option>{% for b in branches %}<option value="{{ b.pk }}" {% if request.GET.branch == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.code }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="semester" class="form-select"><option value="">All semesters</option>{% for s in semesters %}<option value="{{ s.pk }}" {% if request.GET.semester == s.pk|stringformat:'s' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-1"><select name="status" class="form-select"><option value="">Any status</option>{% for v,l in status_choices %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-1"><input type="date" name="date_from" value="{{ request.GET.date_from }}" class="form-control" aria-label="From date"></div>
+    <div class="col-6 col-md-1"><input type="date" name="date_to" value="{{ request.GET.date_to }}" class="form-control" aria-label="To date"></div>
+    <div class="col-6 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Filter</button></div>
+    <div class="col-6 col-md-1"><a class="btn btn-outline-secondary w-100" href="{% url 'faculty:reports' %}">Clear</a></div>
+</form>
+
+<h2 class="h5">Summary by class</h2>
+<div class="table-responsive mb-4">
+<table class="table align-middle">
+    <thead><tr><th>Subject</th><th>Branch · Semester</th><th>Section</th><th>Sessions</th><th>Records</th><th>Present</th><th>Absent</th><th>Attendance</th></tr></thead>
+    <tbody>
+    {% for row in by_assignment %}
+        <tr>
+            <td><strong>{{ row.class_assignment__subject__code }}</strong><div class="text-muted small">{{ row.class_assignment__subject__name }}</div></td>
+            <td>{{ row.class_assignment__section__branch__code }}<div class="text-muted small">Sem {{ row.class_assignment__section__semester__semester_number }} ({{ row.class_assignment__section__semester__academic_year }})</div></td>
+            <td>{{ row.class_assignment__section__name }}</td><td>{{ row.session_count }}</td><td>{{ row.total_records }}</td><td>{{ row.present_count }}</td><td>{{ row.absent_count }}</td>
+            <td style="min-width:9rem">
+                {% if row.attendance_percentage is not None %}
+                <div class="progress" role="progressbar" aria-valuenow="{{ row.attendance_percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:{{ row.attendance_percentage }}%"></div></div>
+                <span class="small">{{ row.attendance_percentage }}%</span>
+                {% else %}<span class="text-muted small">No records</span>{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-muted text-center py-4">No sessions match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<h2 class="h5">Sessions</h2>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.date }}">Date</a></th><th><a href="?{{ sort_links.subject }}">Subject</a></th><th><a href="?{{ sort_links.section }}">Section</a></th><th>Topic / Room</th><th><a href="?{{ sort_links.status }}">Status</a></th><th></th></tr></thead>
+    <tbody>
+    {% for s in page_obj %}
+        <tr><td>{{ s.date }}<div class="text-muted small">{{ s.start_time }}{% if s.end_time %} – {{ s.end_time }}{% endif %}</div></td>
+        <td><strong>{{ s.class_assignment.subject.code }}</strong><div class="text-muted small">{{ s.class_assignment.section.semester }}</div></td>
+        <td>{{ s.class_assignment.section }}</td><td>{{ s.topic|default:'—' }}{% if s.room %}<div class="text-muted small">{{ s.room }}</div>{% endif %}</td>
+        <td><span class="badge session-status-badge text-bg-{% if s.status == 'COMPLETED' %}success{% elif s.status == 'ONGOING' %}primary{% elif s.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">{{ s.get_status_display }}</span></td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{% url 'faculty:session_detail' s.pk %}">View</a>
+        {% if s.status != 'COMPLETED' and s.status != 'CANCELLED' %}
+        <form method="post" action="{% url 'faculty:session_close' s.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Close</button></form>
+        {% endif %}</td></tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-muted text-center py-4">No sessions match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/faculty_charts.js' %}"></script>
+{% endblock %}

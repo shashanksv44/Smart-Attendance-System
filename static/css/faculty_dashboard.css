@@ -1,0 +1,26 @@
+/* SmartAttend faculty dashboard + attendance sessions/reports. */
+.faculty-stat {
+    border: 0;
+    border-radius: 0.85rem;
+    color: #fff;
+    box-shadow: 0 0.35rem 1rem rgba(20, 33, 61, 0.18);
+}
+.faculty-stat--indigo { background: linear-gradient(135deg, #14213d, #2456a6); }
+.faculty-stat--teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+.faculty-stat--amber { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.faculty-stat--violet { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
+.faculty-stat .stat-label { opacity: 0.85; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.faculty-stat .stat-value { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+
+.faculty-avatar {
+    width: 3.25rem; height: 3.25rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #14213d; color: #fff; font-weight: 700; font-size: 1.25rem;
+}
+
+.session-status-badge { min-width: 5.5rem; text-align: center; }
+
+.chart-box {
+    position: relative;
+    height: 260px;
+}

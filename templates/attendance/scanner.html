@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scan QR Attendance — SmartAttend{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student_scanner.css' %}">{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <h1 class="h3 fw-bold mb-1">Scan QR Attendance</h1>
+        <p class="text-muted mb-4">Point your camera at the QR code displayed by your faculty member. We verify the session, your USN identity, and your live face — attendance is marked only after every check passes on the server.</p>
+
+        <div id="scannerApp" data-validate-url="{% url 'attendance:validate_token' %}" data-face-url="{% url 'attendance:verify_face' %}" data-finalize-url="{% url 'attendance:finalize' %}" data-expected-name="{{ user.get_full_name|default:user.username }}" data-expected-username="{{ user.username }}" data-expected-usn="{% if profile %}{{ profile.usn }}{% endif %}" data-scan-prefix="/attendance/scan/">
+            <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><span class="sa-stepnum">1</span>Scan the QR code</h2>
+                    <div class="scanner-viewport mb-3">
+                        <div id="qrScannerViewport"></div>
+                        <video id="scannerVideo" class="d-none" autoplay muted playsinline></video>
+                        <div id="scannerPlaceholder" class="scanner-placeholder">
+                            <div class="text-center">
+                                <div class="display-6 mb-2" aria-hidden="true">📷</div>
+                                <p class="mb-0">Camera is off.<br>Tap <strong>Start Scan</strong> and allow camera access.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="scannerStatus" class="alert alert-secondary" role="status" aria-live="polite">
+                        Camera is off. Start a scan when your faculty displays the QR code.
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="startScanBtn" class="btn btn-dark btn-lg">📷 Start Scan</button>
+                        <button type="button" id="stopScanBtn" class="btn btn-outline-danger btn-lg" disabled>Stop</button>
+                    </div>
+
+                    <div id="scanResult" class="alert mt-3 d-none" role="alert"></div>
+                </div>
+            </div>
+
+            <div id="identityCard" class="card shadow-sm mb-4 d-none">
+                <div class="card-body">
+                    <h2 class="h5 mb-2"><span class="sa-stepnum">2</span>Enter your USN</h2>
+                    <p class="text-muted small mb-3">QR code verified. Enter your USN as registered — your live face will then be compared with that student's samples. No login or name is needed.</p>
+                    <div class="input-group">
+                        <span class="input-group-text">USN</span>
+                        <input type="text" id="identityUsnInput" class="form-control"
+                               value="{% if profile %}{{ profile.usn }}{% endif %}"
+                               autocomplete="off" placeholder="e.g. 1NT24CS001" style="text-transform:uppercase">
+                    </div>
+                    <div id="identityStatus" class="alert alert-secondary mt-3 mb-0" role="status" aria-live="polite">Enter your USN to continue.</div>
+                    <button type="button" id="verifyIdentityBtn" class="btn btn-dark btn-lg mt-3" disabled>Verify USN</button>
+                </div>
+            </div>
+
+            <div id="faceCard" class="card shadow-sm mb-4 d-none">
+                <div class="card-body">
+                    <h2 class="h5 mb-2"><span class="sa-stepnum">3</span>Show your face</h2>
+                    <p class="text-muted small mb-3">QR and identity are verified. Now look at the camera so we can compare your live face with your registered face samples. The photo is checked on the server and is not saved.</p>
+                    <div class="scanner-viewport mb-3">
+                        <video id="faceVideo" class="w-100 h-100 d-none" autoplay muted playsinline></video>
+                        <div id="facePlaceholder" class="scanner-placeholder">
+                            <div class="text-center">
+                                <div class="display-6 mb-2" aria-hidden="true">🙂</div>
+                                <p class="mb-0">Face camera is off.<br>Tap <strong>Start Face Check</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="faceStatus" class="alert alert-secondary" role="status" aria-live="polite">Face verification has not started yet.</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="startFaceBtn" class="btn btn-dark btn-lg" disabled>Start Face Check</button>
+                        <button type="button" id="captureFaceBtn" class="btn btn-success btn-lg" disabled>Capture &amp; Verify</button>
+                    </div>
+                    <canvas id="faceCanvas" class="d-none"></canvas>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h6">No camera available?</h2>
+                    <p class="text-muted small mb-2">Paste the QR link or token from a faculty-displayed code. It is validated exactly the same way.</p>
+                    <form id="manualValidateForm" class="row g-2">
+                        <div class="col-12 col-md-8">
+                            <input type="text" id="manualTokenInput" class="form-control" placeholder="Paste QR link or token…">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <button type="submit" class="btn btn-outline-dark w-100">Validate QR</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">How it works</h2>
+                <ol class="mb-0 small">
+                    <li class="mb-1">Your faculty starts a QR attendance session in class — the code is valid only for a few minutes.</li>
+                    <li class="mb-1">Scan it here. The token is extracted in your browser and sent to the SmartAttend server.</li>
+                    <li class="mb-1">The server checks the signature, expiry, session status, and your enrolment.</li>
+                    <li class="mb-1">Confirm your USN, then capture your live face for comparison with your registration samples.</li>
+                    <li>Invalid, expired, or closed codes are rejected. Scanning again never creates a duplicate.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/student_qr_scanner.js' %}?v=20261210-6"></script>
+{% endblock %}

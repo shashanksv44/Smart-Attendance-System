@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartAttend — Home{% endblock %}
+
+{% block content %}
+<section class="sa-hero p-4 p-md-5 mb-4">
+    <p class="text-uppercase small fw-bold mb-2" style="color:#7dd3fc;letter-spacing:.12em">Smart Campus · Attendance Management</p>
+    <h1 class="display-5 fw-bold mb-3">Welcome to SmartAttend</h1>
+    <p class="lead mb-4">Secure, paperless attendance from QR scan to confirmed record — verified live by your registered face.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-success btn-lg" href="{% url 'students:register' %}">Register as a Student</a>
+        <a class="btn btn-light btn-lg" href="{% url 'accounts:student_login' %}">Student Login</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">All Portals</a>
+    </div>
+</section>
+
+<div class="card sa-guide shadow-sm mb-4"><div class="card-body">
+    <h2 class="h5 mb-3">👋 New here? Start in 3 easy steps</h2>
+    <div class="row g-3 text-center text-md-start">
+        <div class="col-12 col-md-4"><span class="sa-stepnum">1</span><strong>Register once</strong><div class="text-muted small">Students: create your account and capture your face.</div></div>
+        <div class="col-12 col-md-4"><span class="sa-stepnum">2</span><strong>Login</strong><div class="text-muted small">Use your USN as username on the Student Login page.</div></div>
+        <div class="col-12 col-md-4"><span class="sa-stepnum">3</span><strong>Scan &amp; attend</strong><div class="text-muted small">In class, scan the faculty QR and show your face. Done!</div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">📷</div>
+            <h2 class="h5 card-title">QR Attendance Sessions</h2>
+            <p class="card-text text-muted mb-0">Faculty start a timed QR session; students scan, verify face + liveness, and are marked present exactly once.</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">🙂</div>
+            <h2 class="h5 card-title">Face Verification</h2>
+            <p class="card-text text-muted mb-0">Registration captures live face samples; every check-in compares your live face with them.</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">🔐</div>
+            <h2 class="h5 card-title">Secure Expiring QR Tokens</h2>
+            <p class="card-text text-muted mb-0">Every QR code carries a signed, single-session token that expires within minutes and stops working the moment the session closes.</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">📊</div>
+            <h2 class="h5 card-title">Live Dashboards &amp; Reports</h2>
+            <p class="card-text text-muted mb-0">Students track percentages and shortage warnings; faculty and HODs get subject, branch, and date-wise analytics plus CSV exports.</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">✅</div>
+            <h2 class="h5 card-title">Corrections by HODs</h2>
+            <p class="card-text text-muted mb-0">Wrongly marked absent? Request a correction and your department HOD can approve it with a full audit trail.</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="sa-feature-icon mb-2" aria-hidden="true">🔒</div>
+            <h2 class="h5 card-title">Role-Secure Portals</h2>
+            <p class="card-text text-muted mb-0">Separate Student, Faculty, HOD, and Admin sign-ins with strict department scoping on every backend view.</p>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<select name="status" class="form-select" aria-label="Status">
+    <option value="" {% if not request.GET.status %}selected{% endif %}>All statuses</option>
+    <option value="true" {% if request.GET.status == 'true' %}selected{% endif %}>Active</option>
+    <option value="false" {% if request.GET.status == 'false' %}selected{% endif %}>Inactive</option>
+</select>

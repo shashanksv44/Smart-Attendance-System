@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Management — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Faculty Accounts</h1>
+    <a class="btn btn-dark" href="{% url 'faculty:create' %}">Create Faculty</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, e-mail, Faculty ID, designation…"></div>
+    <div class="col-6 col-md-3">
+        <select name="department" class="form-select">
+            <option value="">All departments</option>
+            {% for d in departments %}<option value="{{ d.pk }}" {% if request.GET.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-6 col-md-2">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-6 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-6 col-md-1"><a class="btn btn-outline-secondary w-100" href="{% url 'faculty:manage_list' %}">Clear</a></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr>
+        <th><a href="?{{ sort_links.faculty_id }}">Faculty ID</a></th>
+        <th><a href="?{{ sort_links.name }}">Name</a></th>
+        <th><a href="?{{ sort_links.email }}">Email</a></th>
+        <th><a href="?{{ sort_links.department }}">Department</a></th>
+        <th>Designation</th>
+        <th><a href="?{{ sort_links.joined }}">Joined</a></th>
+        <th><a href="?{{ sort_links.status }}">Status</a></th>
+        <th>Actions</th>
+    </tr></thead>
+    <tbody>
+    {% for f in page_obj %}
+        <tr>
+            <td>{{ f.faculty_id }}</td>
+            <td>{{ f.user.get_full_name|default:f.user.username }}<div class="text-muted small">@{{ f.user.username }}</div></td>
+            <td>{{ f.user.email }}</td>
+            <td>{{ f.department.code }}</td>
+            <td>{{ f.designation|default:'—' }}</td>
+            <td>{{ f.date_of_joining|default:'—' }}</td>
+            <td>{% include 'includes/active_badge.html' with is_active=f.is_active %}</td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-dark" href="{% url 'faculty:edit' f.pk %}">Edit</a>
+                <form method="post" action="{% url 'faculty:toggle_active' f.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm {% if f.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if f.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-muted text-center py-4">No faculty accounts match your search.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

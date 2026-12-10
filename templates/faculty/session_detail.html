@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Session {{ session.date }} — SmartAttend{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">{{ session.class_assignment.subject.code }} — {{ session.class_assignment.subject.name }}</h1>
+        <p class="text-muted mb-0">
+            {{ session.class_assignment.section.branch }} · {{ session.class_assignment.section.semester }} · {{ session.class_assignment.section }}
+            · {{ session.date }} {{ session.start_time }}{% if session.end_time %} – {{ session.end_time }}{% endif %}
+            {% if session.room %}· Room {{ session.room }}{% endif %}
+            {% if session.topic %}· {{ session.topic }}{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge session-status-badge text-bg-{% if session.status == 'COMPLETED' %}success{% elif session.status == 'ONGOING' %}primary{% elif session.status == 'CANCELLED' %}danger{% else %}secondary{% endif %} align-self-center">{{ session.get_status_display }}</span>
+        {% if session.status == 'ONGOING' or session.status == 'SCHEDULED' %}
+        <form method="post" action="{% url 'faculty:session_close' session.pk %}">{% csrf_token %}<button class="btn btn-danger" type="submit">Close Session</button></form>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:faculty_dashboard' %}">Dashboard</a>
+    </div>
+</div>
+
+{% if qr_image %}
+<div class="card shadow-sm border-primary mb-4">
+    <div class="card-body">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-md-auto text-center">
+                <img src="{{ qr_image }}" alt="QR attendance code" class="img-fluid rounded border" style="max-width:250px">
+            </div>
+            <div class="col-12 col-md">
+                <h2 class="h5 mb-1">Scan to Mark Attendance</h2>
+                <p class="mb-1">Expires in <strong data-qr-expires="{{ session.qr_expires_at|date:'c' }}">--:--</strong></p>
+                <p class="text-muted small mb-0">The code carries only this session's signed, expiring token — no student information. It stops working at expiry or when you close the session.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif session.method == 'QR' and qr_expired and session.status == 'ONGOING' %}
+<div class="alert alert-warning" role="alert">This session's QR code has <strong>expired</strong>. Close it and start a new session for a fresh code.</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Enrolled</div><div class="fs-3">{{ counts.enrolled }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100 border-success"><div class="card-body"><div class="text-muted small">Present</div><div class="fs-3 text-success">{{ counts.PRESENT }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100 border-danger"><div class="card-body"><div class="text-muted small">Absent</div><div class="fs-3 text-danger">{{ counts.ABSENT }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Not marked</div><div class="fs-3">{{ counts.not_marked }}</div></div></div></div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-8"><input name="q" value="{{ q }}" class="form-control" placeholder="Search roster by USN, name or e-mail…"></div>
+    <div class="col-6 col-md-2"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-6 col-md-2"><a class="btn btn-outline-secondary w-100" href="{% url 'faculty:session_detail' session.pk %}">Clear</a></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th>USN</th><th>Student</th><th>Status</th><th>Marked by</th><th>Marked at</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td>{{ row.enrollment.student.usn }}</td>
+            <td>{{ row.enrollment.student.user.get_full_name|default:row.enrollment.student.user.username }}</td>
+            {% if row.record %}
+            <td><span class="badge text-bg-{% if row.record.status == 'PRESENT' %}success{% elif row.record.status == 'ABSENT' %}danger{% elif row.record.status == 'LATE' %}warning{% else %}info{% endif %}">{{ row.record.get_status_display }}</span></td>
+            <td>{{ row.record.marked_by.username|default:'—' }}</td>
+            <td>{{ row.record.marked_at|default:'—' }}</td>
+            {% else %}
+            <td><span class="badge text-bg-light border">Not marked</span></td><td>—</td><td>—</td>
+            {% endif %}
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-muted text-center py-4">No enrolled students match your search.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<p class="text-muted small">Students mark themselves present by scanning the QR code above (or by manual marking by faculty in a later module).</p>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/qr_timer.js' %}"></script>{% endblock %}

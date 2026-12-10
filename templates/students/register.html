@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Registration — SmartAttend{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/student_registration.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Intro panel -->
+    <div class="col-12 col-lg-4">
+        <div class="registration-hero text-white p-4 h-100">
+            <h1 class="h3 fw-bold mb-3">Create your student account</h1>
+            <p class="mb-4">Register once with your USN, then sign in and let SmartAttend record your attendance securely.</p>
+            <ol class="mb-4">
+                <li class="mb-2">Fill in your details and choose your branch, semester and section.</li>
+                <li class="mb-2">Consent to live face capture — there is no photo upload.</li>
+                <li class="mb-2">Start your webcam and capture 5 samples as prompted.</li>
+                <li>Submit, then login with your USN and password.</li>
+            </ol>
+            <div class="small opacity-75">
+                <p class="mb-2">🔒 Face samples are stored privately in the database — never served as public media files.</p>
+                <p class="mb-0">📷 A webcam on a secure page (localhost or HTTPS) is required.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration form -->
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4">Student Registration</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.face_samples }}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+                            {{ form.full_name }}
+                            {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.usn.id_for_label }}" class="form-label">USN</label>
+                            {{ form.usn }}
+                            {% for error in form.usn.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                            <div class="input-group">
+                                {{ form.password }}
+                                <button type="button" class="btn btn-outline-secondary" data-password-toggle="id_password" aria-pressed="false">Show</button>
+                            </div>
+                            {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            <div class="form-text">Use at least 8 characters; avoid your name, USN or common passwords.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="{{ form.branch.id_for_label }}" class="form-label">Branch</label>
+                            {{ form.branch }}
+                            {% for error in form.branch.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="{{ form.semester.id_for_label }}" class="form-label">Semester</label>
+                            {{ form.semester }}
+                            {% for error in form.semester.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="{{ form.section.id_for_label }}" class="form-label">Section</label>
+                            {{ form.section }}
+                            {% for error in form.section.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Live face capture (webcam only — no file upload) -->
+                    <h3 class="h5 mb-3">Step 3: Capture your face (5 photos)</h3>
+                    {% if form.face_samples.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.face_samples.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div id="cameraAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-7">
+                            <div class="face-viewport">
+                                <video id="cameraVideo" autoplay muted playsinline></video>
+                                <div class="face-guide" aria-hidden="true"></div>
+                            </div>
+                            <canvas id="captureCanvas" class="d-none"></canvas>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button type="button" id="startCameraBtn" class="btn btn-primary">Start Camera</button>
+                                <button type="button" id="captureBtn" class="btn btn-success" disabled>Capture Sample</button>
+                                <button type="button" id="clearSamplesBtn" class="btn btn-outline-danger" disabled>Clear Samples</button>
+                            </div>
+                            <p class="form-text mt-2">Steps: tick consent below → Start Camera → click <strong>Allow</strong> in your browser's camera prompt (top of the window) → capture 5 samples. Use <strong>localhost</strong> on the college PC or HTTPS — cameras don't work over plain network IPs.</p>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <div class="mb-2">
+                                <span id="faceStatus" class="badge rounded-pill text-bg-secondary">Camera off</span>
+                            </div>
+                            <p id="capturePrompt" class="fw-semibold mb-1">Tick the consent box, then start your camera.</p>
+                            <p id="sampleCount" class="text-muted small mb-3">0 / {{ required_face_samples }} samples captured</p>
+                            <div id="sampleThumbs" class="row row-cols-5 g-2"></div>
+                            <p class="form-text mt-3">Samples are captured live from your webcam as you follow each prompt. Ordinary uploaded photographs are not accepted.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-check mt-4">
+                        {{ form.consent }}
+                        <label class="form-check-label" for="{{ form.consent.id_for_label }}">{{ form.consent.label }}</label>
+                        {% for error in form.consent.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <button type="submit" id="registerSubmitBtn" class="btn btn-dark w-100 mt-4" disabled>
+                        Register &amp; Continue to Login
+                    </button>
+                    <p class="text-center text-muted small mt-3 mb-0">
+                        Already registered? <a href="{% url 'accounts:student_login' %}">Student Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="sectionsData" type="application/json">{{ sections_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+{# MediaPipe face detection (browser) + detection loop helper #}
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/student_registration.js' %}?v=20261210-3"></script>
+{% endblock %}

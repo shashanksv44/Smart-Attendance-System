@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard — SmartAttend{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-1">Admin Dashboard</h1>
+<p class="text-muted mb-4">Welcome, {{ user.get_full_name|default:user.username }} · Complete system overview</p>
+<div class="alert alert-info" role="note">
+    <strong>Start here:</strong> 1) Departments &amp; Branches → 2) Semesters &amp; Sections → 3) Subjects → 4) Faculty &amp; HOD accounts → 5) Assign subjects to faculty. Students register themselves.
+</div>
+
+<h2 class="h5">Management</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'faculty:manage_list' %}">Faculty Accounts</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'faculty:hod_manage_list' %}">HOD Accounts</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:department_list' %}">Departments</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:branch_list' %}">Branches</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:semester_list' %}">Semesters</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:section_list' %}">Sections</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:subject_list' %}">Subjects</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'academics:assignment_list' %}">Subject Assignments</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'students:enrollment_list' %}">Student Classes</a></div>
+    <div class="col-6 col-md-4 col-lg-3"><a class="btn btn-outline-dark w-100 h-100 py-3" href="{% url 'dashboard:admin_users' %}">User Accounts</a></div>
+</div>
+
+<h2 class="h5">Users by role</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Students</div><div class="fs-3">{{ student_users }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Faculty</div><div class="fs-3">{{ faculty_users }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">HODs</div><div class="fs-3">{{ hod_users }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Admins</div><div class="fs-3">{{ admin_users }}</div></div></div></div>
+</div>
+
+<h2 class="h5">System Totals</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Total students</div><div class="fs-3">{{ student_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Total faculty</div><div class="fs-3">{{ faculty_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Total HODs</div><div class="fs-3">{{ hod_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Departments</div><div class="fs-3">{{ department_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Subjects</div><div class="fs-3">{{ subject_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Sessions</div><div class="fs-3">{{ session_count }}</div></div></div></div>
+</div>
+
+<h2 class="h5">Overall Attendance (finalized sessions)</h2>
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body text-center">
+        <div class="text-muted small">Overall attendance</div>
+        <div class="fs-2 fw-bold">{{ overall_percentage }}%</div>
+        <div class="progress" role="progressbar" aria-valuenow="{{ overall_percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:{{ overall_percentage }}%"></div></div>
+        <div class="row text-center mt-3 small">
+            <div class="col-6"><div class="text-muted">Present</div><strong>{{ present_count }}</strong></div>
+            <div class="col-6"><div class="text-muted">Late</div><strong>{{ late_count }}</strong></div>
+            <div class="col-6"><div class="text-muted">Absent</div><strong>{{ absent_count }}</strong></div>
+            <div class="col-6"><div class="text-muted">Excused</div><strong>{{ excused_count }}</strong></div>
+        </div>
+    </div></div></div>
+    <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Finalized sessions</div><div class="fs-3">{{ finalized_session_count }}</div>
+        <div class="text-muted small mt-2">All attendance records</div><div class="fs-3">{{ record_count }}</div>
+        <div class="text-muted small mt-2">Ongoing sessions</div><div class="fs-3">{{ ongoing_session_count }}</div>
+    </div></div></div>
+    <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body">
+        <h3 class="h6">Records by Status</h3>
+        <div style="position:relative;height:220px"><canvas id="attendanceStatusChart"></canvas></div>
+    </div></div></div>
+</div>
+<script id="adminChartData" type="application/json">{{ attendance_status_json|safe }}</script>
+
+{% if user.is_staff %}
+<p><a class="btn btn-outline-dark" href="{% url 'admin:index' %}">Open Django Admin</a></p>
+{% endif %}
+
+<h2 class="h5">Recent audit log</h2>
+{% if recent_audit_logs %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Time</th><th>Actor</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for log in recent_audit_logs %}
+            <tr><td>{{ log.timestamp }}</td><td>{{ log.actor.username|default:'system' }}</td><td>{{ log.action }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No audit events yet.</p>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/admin_charts.js' %}"></script>
+{% endblock %}

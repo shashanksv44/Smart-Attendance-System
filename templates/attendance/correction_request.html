@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Request Attendance Correction — SmartAttend{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3 fw-bold mb-3">Request Attendance Correction</h1>
+        <div class="card shadow-sm mb-4"><div class="card-body">
+            <p class="mb-1"><strong>{{ record.session.class_assignment.subject.code }}</strong> — {{ record.session.class_assignment.subject.name }}</p>
+            <p class="text-muted mb-0">{{ record.session.date }} · {{ record.session.class_assignment.section }} · Currently: {{ record.get_status_display }}</p>
+        </div></div>
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label" for="id_requested_status">Requested status</label>{{ form.requested_status }}
+                    {% for e in form.requested_status.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="id_reason">Reason</label>{{ form.reason }}
+                    <div class="form-text">{{ form.reason.help_text }}</div>
+                    {% for e in form.reason.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <p class="form-text">Your department HOD will review this request. Attendance changes only after approval.</p>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Submit Request</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'dashboard:student_dashboard' %}">Cancel</a>
+                </div>
+            </form>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

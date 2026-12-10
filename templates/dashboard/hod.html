@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}HOD Dashboard — SmartAttend{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/faculty_dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">HOD Dashboard</h1>
+        <p class="text-muted mb-0">Welcome, {{ user.get_full_name|default:user.username }} · Department: <strong>{{ department|default:'All departments (admin view)' }}</strong>{% if department %} (your department only){% endif %}</p>
+    </div>
+    <a class="btn btn-dark" href="{% url 'faculty:hod_corrections' %}">Correction Requests{% if pending_count %} ({{ pending_count }} pending){% endif %}</a>
+</div>
+
+<div class="alert alert-info" role="note">
+    <strong>Simple guide:</strong> this page shows only <strong>your department</strong>. Check the charts and tables, help students below 75%, and review correction requests at the bottom.
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2"><div class="card faculty-stat faculty-stat--indigo h-100"><div class="card-body"><div class="stat-label">Students</div><div class="stat-value">{{ student_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card faculty-stat faculty-stat--teal h-100"><div class="card-body"><div class="stat-label">Faculty</div><div class="stat-value">{{ faculty_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card faculty-stat faculty-stat--violet h-100"><div class="card-body"><div class="stat-label">Subjects</div><div class="stat-value">{{ subject_count }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card faculty-stat faculty-stat--amber h-100"><div class="card-body"><div class="stat-label">Finalized classes</div><div class="stat-value">{{ finalized_conducted }}</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Overall attendance</div><div class="fs-3 fw-bold">{{ overall_percentage }}%</div></div></div></div>
+    <div class="col-6 col-md-4 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Pending corrections</div><div class="fs-3 fw-bold">{{ pending_count }}</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-4"><div class="card shadow-sm h-100"><div class="card-body"><h3 class="h6">Branch-wise Attendance %</h3><div class="chart-box"><canvas id="branchChart"></canvas></div></div></div></div>
+    <div class="col-12 col-lg-4"><div class="card shadow-sm h-100"><div class="card-body"><h3 class="h6">Semester-wise Attendance %</h3><div class="chart-box"><canvas id="semesterChart"></canvas></div></div></div></div>
+    <div class="col-12 col-lg-4"><div class="card shadow-sm h-100"><div class="card-body"><h3 class="h6">Subject-wise Attendance %</h3><div class="chart-box"><canvas id="subjectChart"></canvas></div></div></div></div>
+</div>
+<script id="hodChartData" type="application/json">{{ hod_chart_data_json|safe }}</script>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <h2 class="h5">Branch-wise Attendance</h2>
+        <div class="table-responsive mb-4"><table class="table table-striped align-middle">
+            <thead><tr><th>Branch</th><th>Conducted</th><th>Attended</th><th>Absences</th><th>%</th></tr></thead>
+            <tbody>{% for b in branch_stats %}
+                <tr><td>{{ b.label }}</td><td>{{ b.conducted }}</td><td>{{ b.attended }}</td><td>{{ b.absences }}</td>
+                <td style="min-width:8rem"><div class="progress" role="progressbar" aria-valuenow="{{ b.percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {{ b.bar_class }}" style="width:{{ b.percentage }}%"></div></div><span class="small">{{ b.percentage }}%</span></td></tr>
+            {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">No finalized sessions yet.</td></tr>{% endfor %}</tbody>
+        </table></div>
+
+        <h2 class="h5">Semester-wise Attendance</h2>
+        <div class="table-responsive mb-4"><table class="table table-striped align-middle">
+            <thead><tr><th>Semester</th><th>Conducted</th><th>Attended</th><th>Absences</th><th>%</th></tr></thead>
+            <tbody>{% for s in semester_stats %}
+                <tr><td>{{ s.label }}</td><td>{{ s.conducted }}</td><td>{{ s.attended }}</td><td>{{ s.absences }}</td>
+                <td style="min-width:8rem"><div class="progress" role="progressbar" aria-valuenow="{{ s.percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {{ s.bar_class }}" style="width:{{ s.percentage }}%"></div></div><span class="small">{{ s.percentage }}%</span></td></tr>
+            {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">No finalized sessions yet.</td></tr>{% endfor %}</tbody>
+        </table></div>
+
+        <h2 class="h5">Subject-wise Reports</h2>
+        <div class="table-responsive"><table class="table table-striped align-middle">
+            <thead><tr><th>Subject</th><th>Conducted</th><th>Attended</th><th>Absences</th><th>%</th></tr></thead>
+            <tbody>{% for s in subject_stats %}
+                <tr><td><strong>{{ s.subject.code }}</strong><div class="small text-muted">{{ s.subject.name }}</div></td><td>{{ s.conducted }}</td><td>{{ s.attended }}</td><td>{{ s.absences }}</td>
+                <td style="min-width:8rem"><div class="progress" role="progressbar" aria-valuenow="{{ s.percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {{ s.bar_class }}" style="width:{{ s.percentage }}%"></div></div><span class="small">{{ s.percentage }}%</span></td></tr>
+            {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">No subjects in scope.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <h2 class="h5">Students Below {{ shortage_threshold|floatformat:0 }}% Attendance</h2>
+        <div class="table-responsive mb-4"><table class="table table-striped align-middle">
+            <thead><tr><th>USN</th><th>Student</th><th>Branch</th><th>Conducted</th><th>Attended</th><th>%</th></tr></thead>
+            <tbody>{% for row in below_threshold %}
+                <tr><td><strong>{{ row.student.usn }}</strong></td><td>{{ row.student.user.get_full_name|default:row.student.user.username }}</td><td>{{ row.student.branch.code }}</td><td>{{ row.conducted }}</td><td>{{ row.attended }}</td><td><span class="badge text-bg-danger">{{ row.percentage }}%</span></td></tr>
+            {% empty %}<tr><td colspan="6" class="text-muted text-center py-3">No students below the threshold.</td></tr>{% endfor %}</tbody>
+        </table></div>
+
+        <h2 class="h5">Faculty Session Statistics</h2>
+        <div class="table-responsive mb-4"><table class="table table-striped align-middle">
+            <thead><tr><th>Faculty</th><th>Subjects</th><th>Sessions</th><th>Finalized</th></tr></thead>
+            <tbody>{% for f in faculty_stats %}
+                <tr><td>{{ f.faculty_id }}<div class="small text-muted">{{ f.user.get_full_name|default:f.user.username }}</div></td><td>{{ f.assignment_count }}</td><td>{{ f.session_count }}</td><td>{{ f.finalized_count }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-muted text-center py-3">No faculty in scope.</td></tr>{% endfor %}</tbody>
+        </table></div>
+
+        <h2 class="h5">Pending Correction Requests</h2>
+        {% if pending_corrections %}
+        <div class="table-responsive"><table class="table table-striped align-middle">
+            <thead><tr><th>Student</th><th>Session</th><th>Requested</th><th></th></tr></thead>
+            <tbody>{% for c in pending_corrections %}
+                <tr><td><strong>{{ c.student.usn }}</strong><div class="small text-muted">{{ c.student.user.get_full_name|default:c.student.user.username }}</div></td>
+                <td>{{ c.record.session.date }}<div class="small text-muted">{{ c.record.session.class_assignment.subject.code }}</div></td>
+                <td>{{ c.get_requested_status_display }}</td>
+                <td><a class="btn btn-sm btn-outline-dark" href="{% url 'faculty:hod_corrections' %}">Review</a></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% else %}
+        <p class="text-muted">No pending correction requests.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{% static 'js/hod_charts.js' %}"></script>
+{% endblock %}

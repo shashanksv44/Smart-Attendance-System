@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}QR Attendance — SmartAttend{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 mb-3">QR Attendance</h1>
+
+                {% if error %}
+                    <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    <p class="text-muted mb-0">If this is a class session, ask your faculty member to display a fresh QR code.</p>
+                {% elif record %}
+                    <div class="alert alert-success" role="alert">
+                        <strong>Attendance recorded.</strong><br>
+                        {{ record.get_status_display }} · {{ session.class_assignment.subject.code }} · {{ session.date }}
+                    </div>
+                    <a class="btn btn-dark" href="{% url 'dashboard:student_dashboard' %}">Go to Student Dashboard</a>
+                {% elif session %}
+                    <p class="mb-1"><strong>{{ session.class_assignment.subject.code }}</strong> — {{ session.class_assignment.subject.name }}</p>
+                    <p class="text-muted mb-3">
+                        {{ session.class_assignment.section.branch }} · {{ session.class_assignment.section.semester }} · {{ session.class_assignment.section }}<br>
+                        {{ session.date }} {{ session.start_time }}
+                        {% if session.qr_expires_at %}· QR expires {{ session.qr_expires_at }}{% endif %}
+                    </p>
+                    {% if enrolled or identity_required %}
+                        <div class="alert alert-info" role="alert">
+                            <strong>QR code verified.</strong> Confirm your name and capture your face to continue.
+                        </div>
+
+                        <div id="directCaptureApp" class="text-start"
+                             data-mode="{% if identity_required %}public{% else %}account{% endif %}"
+                             data-expected-name="{{ user.get_full_name|default:user.username }}"
+                             data-expected-username="{{ user.username }}"
+                             data-usn="{% if profile %}{{ profile.usn }}{% endif %}"
+                             data-face-url="{% url 'attendance:verify_face' %}"
+                             data-finalize-url="{% url 'attendance:finalize' %}"
+                             data-identify-url="{% url 'attendance:identify' token=token %}"
+                             data-scanner-url="{% url 'attendance:scanner' %}"
+                             data-token="{{ token }}">
+                            <input type="hidden" id="directCsrf" value="{{ csrf_token }}">
+
+                            <label class="form-label" for="directUsnInput">Your USN</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">USN</span>
+                                <input type="text" id="directUsnInput" class="form-control"
+                                       value="{% if profile %}{{ profile.usn }}{% endif %}"
+                                       autocomplete="off" placeholder="e.g. 1NT24CS001" style="text-transform:uppercase">
+                                <button type="button" id="directConfirmNameBtn" class="btn btn-dark" disabled>Confirm USN</button>
+                            </div>
+                            <p class="form-text mb-3">Enter the USN you registered with. No login or name is needed — your live face match proves identity.</p>
+
+                            <div class="scanner-viewport mb-3" style="position:relative;border-radius:.85rem;overflow:hidden;background:#111827;aspect-ratio:4/3">
+                                <video id="directFaceVideo" class="w-100 h-100 d-none" autoplay muted playsinline style="object-fit:cover;transform:scaleX(-1)"></video>
+                                <div id="directFacePlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e5e7eb;padding:1rem;text-align:center">
+                                    <p class="mb-0">📷 Face camera is off.<br>Confirm your name, then tap <strong>Start Face Camera</strong>.</p>
+                                </div>
+                            </div>
+                            <div id="directFaceStatus" class="alert alert-secondary" role="status" aria-live="polite">Confirm your name to begin face verification.</div>
+                            <div class="d-grid gap-2">
+                                <button type="button" id="directStartFaceBtn" class="btn btn-primary btn-lg" disabled>Start Face Camera</button>
+                                <button type="button" id="directCaptureFaceBtn" class="btn btn-success btn-lg" disabled>Capture &amp; Verify Face</button>
+                            </div>
+                            <canvas id="directFaceCanvas" class="d-none"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">You are not enrolled in this class, so you cannot mark attendance for it.</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if session and not record %}
+<script src="{% static 'js/scan_direct_face.js' %}?v=20261210-3"></script>
+{% endif %}
+{% endblock %}

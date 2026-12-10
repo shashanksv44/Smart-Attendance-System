@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — SmartAttend{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h1 class="h3 fw-bold mb-0">My Profile</h1>
+            <div class="d-flex gap-2">
+                <a class="btn btn-success" href="{% url 'attendance:scanner' %}">📷 Scan QR</a>
+                <a class="btn btn-outline-secondary" href="{% url 'dashboard:student_dashboard' %}">Dashboard</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4"><div class="card-body">
+            <div class="row g-2 text-muted small">
+                <div class="col-md-3"><strong class="text-dark">USN:</strong> {{ profile.usn }}</div>
+                <div class="col-md-3"><strong class="text-dark">Department:</strong> {{ profile.department.code }}</div>
+                <div class="col-md-3"><strong class="text-dark">Branch:</strong> {{ profile.branch.code }}</div>
+                <div class="col-md-3"><strong class="text-dark">Semester:</strong> {{ profile.current_semester|default:'—' }}</div>
+            </div>
+            <p class="form-text mt-2 mb-0">USN and academic placement are managed by the college office and cannot be changed here.</p>
+        </div></div>
+
+        <div class="card shadow-sm"><div class="card-body p-4">
+            {% if profile.profile_photo %}
+            <div class="mb-3"><img src="{{ profile.profile_photo.url }}" alt="Profile photo" class="rounded" style="width:96px;height:96px;object-fit:cover"></div>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="id_first_name">First name *</label>{{ form.first_name }}
+                        {% for e in form.first_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="id_last_name">Last name</label>{{ form.last_name }}
+                        {% for e in form.last_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="id_email">Email *</label>{{ form.email }}
+                        {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="id_phone">Phone</label>{{ form.phone }}
+                        {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="id_gender">Gender</label>{{ form.gender }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="id_date_of_birth">Date of birth</label>{{ form.date_of_birth }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="id_admission_year">Admission year</label>{{ form.admission_year }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="id_address">Address</label>{{ form.address }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="id_profile_photo">Profile photo</label>{{ form.profile_photo }}
+                        {% if form.profile_photo.help_text %}<div class="form-text">{{ form.profile_photo.help_text }}</div>{% endif %}
+                        {% for e in form.profile_photo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-dark mt-4">Save Profile</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

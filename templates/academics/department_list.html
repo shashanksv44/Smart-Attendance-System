@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Departments — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Departments</h1>
+    <a class="btn btn-dark" href="{% url 'academics:department_create' %}">Create Department</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-6"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, code, description…"></div>
+    <div class="col-6 col-md-3">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-3 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-3 col-md-2"><a class="btn btn-outline-secondary w-100" href="{% url 'academics:department_list' %}">Clear</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.code }}">Code</a></th><th><a href="?{{ sort_links.name }}">Name</a></th><th>Description</th><th><a href="?{{ sort_links.status }}">Status</a></th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for d in page_obj %}
+        <tr><td>{{ d.code }}</td><td>{{ d.name }}</td><td>{{ d.description|default:'—' }}</td>
+        <td>{% include 'includes/active_badge.html' with is_active=d.is_active %}</td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{% url 'academics:department_edit' d.pk %}">Edit</a>
+        <form method="post" action="{% url 'academics:department_toggle_active' d.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if d.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if d.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted text-center py-4">No departments match your search.</td></tr>{% endfor %}
+    </tbody></table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

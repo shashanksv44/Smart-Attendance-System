@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Class Assignments — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Subject Assignments</h1>
+    <a class="btn btn-dark" href="{% url 'academics:assignment_create' %}">Assign Subject to Faculty</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-3"><input name="q" value="{{ q }}" class="form-control" placeholder="Search faculty / subject / section…"></div>
+    <div class="col-6 col-md-2"><select name="department" class="form-select"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if request.GET.department == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.code }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="semester" class="form-select"><option value="">All semesters</option>{% for s in semesters %}<option value="{{ s.pk }}" {% if request.GET.semester == s.pk|stringformat:'s' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><select name="faculty" class="form-select"><option value="">All faculty</option>{% for f in faculties %}<option value="{{ f.pk }}" {% if request.GET.faculty == f.pk|stringformat:'s' %}selected{% endif %}>{{ f.faculty_id }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-1">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-6 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-6 col-md-1"><a class="btn btn-outline-secondary w-100" href="{% url 'academics:assignment_list' %}">Clear</a></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.subject }}">Subject</a></th><th><a href="?{{ sort_links.section }}">Section</a></th><th>Semester</th><th><a href="?{{ sort_links.faculty }}">Faculty</a></th><th><a href="?{{ sort_links.status }}">Status</a></th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for a in page_obj %}
+        <tr><td>{{ a.subject.code }} — {{ a.subject.name }}</td><td>{{ a.section }}</td><td>{{ a.section.semester }}</td><td>{{ a.faculty.faculty_id }} ({{ a.faculty.user.get_full_name|default:a.faculty.user.username }})</td>
+        <td>{% include 'includes/active_badge.html' with is_active=a.is_active %}</td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{% url 'academics:assignment_edit' a.pk %}">Edit</a>
+        <form method="post" action="{% url 'academics:assignment_toggle_active' a.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm {% if a.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if a.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted text-center py-4">No assignments match your search.</td></tr>{% endfor %}
+    </tbody></table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

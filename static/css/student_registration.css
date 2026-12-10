@@ -1,0 +1,52 @@
+/* SmartAttend student registration — live face capture page. */
+.registration-hero {
+    background: linear-gradient(145deg, #14213d 0%, #2456a6 100%);
+    border-radius: 1rem;
+}
+
+.face-viewport {
+    position: relative;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #111;
+    aspect-ratio: 4 / 3;
+}
+
+.face-viewport video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* mirror for a natural selfie preview */
+}
+
+.face-guide {
+    position: absolute;
+    inset: 12% 20%;
+    border: 3px dashed rgba(255, 255, 255, 0.85);
+    border-radius: 40%;
+    pointer-events: none;
+}
+
+.face-sample-thumb {
+    border: 2px dashed #adb5bd;
+    border-radius: 0.5rem;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 0.75rem;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.face-sample-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.face-sample-thumb.filled {
+    border-style: solid;
+    border-color: #198754;
+}

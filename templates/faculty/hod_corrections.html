@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Corrections — SmartAttend HOD{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Attendance Correction Requests</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:hod_dashboard' %}">← HOD Dashboard</a>
+</div>
+<p class="text-muted">Pending: <strong>{{ pending_count }}</strong> · Showing requests for your department only.</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search (server-side filters use status below)…"></div>
+    <div class="col-6 col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            {% for v,l in status_choices %}<option value="{{ v }}" {% if current_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-6 col-md-2"><button class="btn btn-outline-dark w-100" type="submit">Filter</button></div>
+    <div class="col-6 col-md-2"><a class="btn btn-outline-secondary w-100" href="{% url 'faculty:hod_corrections' %}">Clear</a></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th>Student</th><th>Session</th><th>Requested</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead>
+    <tbody>
+    {% for c in page_obj %}
+        <tr>
+            <td><strong>{{ c.student.usn }}</strong><div class="small text-muted">{{ c.student.user.get_full_name|default:c.student.user.username }}</div></td>
+            <td>{{ c.record.session.date }}<div class="small text-muted">{{ c.record.session.class_assignment.subject.code }} · {{ c.record.session.class_assignment.section }}</div></td>
+            <td>{{ c.get_requested_status_display }}</td>
+            <td style="min-width:12rem">{{ c.reason }}</td>
+            <td><span class="badge text-bg-{% if c.status == 'PENDING' %}warning{% elif c.status == 'APPROVED' %}success{% else %}secondary{% endif %}">{{ c.get_status_display }}</span>
+                {% if c.reviewed_by %}<div class="small text-muted">by {{ c.reviewed_by.username }}</div>{% endif %}</td>
+            <td style="min-width:13rem">
+                {% if c.status == 'PENDING' %}
+                <form method="post" action="{% url 'faculty:hod_correction_approve' c.pk %}" class="mb-1">
+                    {% csrf_token %}
+                    <input name="review_note" class="form-control form-control-sm mb-1" placeholder="Review note (optional)">
+                    <button class="btn btn-sm btn-success" type="submit">Approve &amp; Apply</button>
+                </form>
+                <form method="post" action="{% url 'faculty:hod_correction_reject' c.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                </form>
+                {% else %}
+                <span class="text-muted small">{{ c.review_note|default:'—' }}</span>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-muted text-center py-4">No correction requests match.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

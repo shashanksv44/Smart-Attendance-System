@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ portal_label }} Login — SmartAttend{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-1 text-center">{{ portal_label }} Login</h1>
+                <p class="text-muted text-center mb-4">Sign in to the SmartAttend {{ portal_label }} portal.</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if next_url %}
+                        <input type="hidden" name="next" value="{{ next_url }}">
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                        {{ form.username }}
+                        {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                        {{ form.password }}
+                        {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-lg w-100">Login</button>
+                </form>
+
+                <div class="alert alert-info mt-3 mb-0 small" role="note">
+                    {% if portal_label == 'Student' %}
+                        Students: your username is your <strong>USN</strong> (e.g. 1NT24CS001). No account yet? Register first below.
+                    {% elif portal_label == 'Faculty' or portal_label == 'HOD' %}
+                        Your account was created by the Admin — use the username and password given to you.
+                    {% else %}
+                        Admin accounts are created in the terminal by the college (for security, admins cannot self-register).
+                    {% endif %}
+                </div>
+
+                {% if portal_label == 'Student' %}
+                <p class="text-muted small text-center mt-3 mb-0">
+                    New student? <a href="{% url 'students:register' %}">Register with live face capture</a>
+                </p>
+                {% endif %}
+                <p class="text-muted small text-center mt-2 mb-0">
+                    Not in this portal? <a href="{% url 'accounts:login' %}">Choose a different login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

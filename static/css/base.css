@@ -1,0 +1,373 @@
+/* SmartAttend theme — project-wide custom styles layered over Bootstrap.
+   The layout/components come from Bootstrap (vendored in static/vendor);
+   this file owns the SmartAttend identity: colours, surfaces, motion. */
+
+:root {
+    --sa-navy: #14213d;
+    --sa-blue: #2456a6;
+    --sa-sky: #38bdf8;
+    --sa-teal: #0f766e;
+    --sa-bg: #eef2f7;
+    --sa-card-radius: 1rem;
+    --sa-shadow: 0 0.5rem 1.5rem rgba(20, 33, 61, 0.10);
+    --sa-shadow-hover: 0 0.9rem 2rem rgba(20, 33, 61, 0.16);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #21304a;
+    background-color: var(--sa-bg);
+    background-image:
+        radial-gradient(60rem 30rem at 110% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(50rem 26rem at -10% 0%, rgba(36, 86, 166, 0.12), transparent 55%),
+        linear-gradient(180deg, #f4f7fb 0%, var(--sa-bg) 30%, #e7edf5 100%);
+    background-attachment: fixed;
+}
+
+::selection {
+    background: rgba(56, 189, 248, 0.35);
+}
+
+/* ---------- Navbar ---------- */
+.navbar.bg-dark {
+    background: linear-gradient(135deg, var(--sa-navy) 0%, #1c3d75 55%, var(--sa-blue) 110%) !important;
+    box-shadow: 0 0.4rem 1.2rem rgba(20, 33, 61, 0.35);
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    color: #fff !important;
+}
+
+.navbar-brand::before {
+    content: "";
+    display: inline-block;
+    width: 0.72rem;
+    height: 0.72rem;
+    margin-right: 0.55rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(135deg, var(--sa-sky), #34d399);
+    box-shadow: 0 0 0.6rem rgba(56, 189, 248, 0.8);
+    vertical-align: baseline;
+}
+
+.navbar-dark .nav-link {
+    color: rgba(255, 255, 255, 0.82) !important;
+    font-weight: 600;
+    border-radius: 0.55rem;
+    padding: 0.45rem 0.85rem !important;
+    margin: 0 0.12rem;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.navbar-dark .nav-link:hover,
+.navbar-dark .nav-link:focus {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.navbar-dark .dropdown-menu {
+    border: 0;
+    border-radius: 0.8rem;
+    box-shadow: var(--sa-shadow-hover);
+    padding: 0.4rem;
+}
+
+.dropdown-item {
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.dropdown-item:hover {
+    background: #e8effc;
+}
+
+/* ---------- Headings & text ---------- */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--sa-navy);
+    font-weight: 700;
+}
+
+h1.h3, h2.h4 {
+    letter-spacing: -0.01em;
+}
+
+.text-muted {
+    color: #64748b !important;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border: 0;
+    border-radius: var(--sa-card-radius);
+    box-shadow: var(--sa-shadow);
+    background: #fff;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sa-shadow-hover);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f1f5fb, #e8effa);
+    border-bottom: 1px solid #dbe5f3;
+    border-radius: var(--sa-card-radius) var(--sa-card-radius) 0 0 !important;
+    font-weight: 700;
+    color: var(--sa-navy);
+}
+
+/* Gradient stat cards keep their white text */
+.faculty-stat {
+    border-radius: var(--sa-card-radius) !important;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    border-radius: 0.65rem;
+    font-weight: 600;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-dark {
+    background: linear-gradient(135deg, var(--sa-navy), var(--sa-blue));
+    border: 0;
+    box-shadow: 0 0.35rem 0.9rem rgba(20, 33, 61, 0.28);
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+    filter: brightness(1.15);
+    background: linear-gradient(135deg, var(--sa-navy), var(--sa-blue));
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #0f766e, #16a34a);
+    border: 0;
+    box-shadow: 0 0.35rem 0.9rem rgba(15, 118, 110, 0.3);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #1d4ed8, var(--sa-sky));
+    border: 0;
+    box-shadow: 0 0.35rem 0.9rem rgba(29, 78, 216, 0.3);
+}
+
+.btn-outline-dark {
+    border-width: 2px;
+}
+
+.btn-outline-dark:hover {
+    background: var(--sa-navy);
+    color: #fff;
+}
+
+/* ---------- Forms ---------- */
+.form-control,
+.form-select {
+    border-radius: 0.65rem;
+    border: 1.5px solid #cbd5e1;
+    padding: 0.55rem 0.85rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sa-blue);
+    box-shadow: 0 0 0 0.22rem rgba(36, 86, 166, 0.18);
+}
+
+.form-check-input:checked {
+    background-color: var(--sa-blue);
+    border-color: var(--sa-blue);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--sa-navy);
+}
+
+/* ---------- Tables ---------- */
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table thead th {
+    background: #e9eff9;
+    color: var(--sa-navy);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid #d3dfef;
+    white-space: nowrap;
+}
+
+.table tbody tr {
+    transition: background-color 0.12s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f2f7ff;
+}
+
+/* ---------- Progress, alerts, badges ---------- */
+.progress {
+    height: 0.7rem;
+    border-radius: 999px;
+    background: #e2e8f0;
+    box-shadow: inset 0 1px 2px rgba(20, 33, 61, 0.12);
+}
+
+.progress-bar {
+    border-radius: 999px;
+    transition: width 0.6s ease;
+}
+
+.alert {
+    border: 0;
+    border-radius: 0.85rem;
+    box-shadow: var(--sa-shadow);
+    font-weight: 500;
+}
+
+.badge {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.4em 0.8em;
+}
+
+/* ---------- Footer ---------- */
+footer.bg-light {
+    background: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(6px);
+    border-top: 1px solid #dbe5f3 !important;
+}
+
+/* ---------- Page rhythm ---------- */
+main.container {
+    padding-top: 1.6rem !important;
+    animation: sa-fade-in 0.35s ease both;
+}
+
+@keyframes sa-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Subtle branded scrollbar (WebKit) */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e7edf5;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--sa-blue), var(--sa-navy));
+    border-radius: 999px;
+    border: 2px solid #e7edf5;
+}
+
+@media (max-width: 575px) {
+    .navbar-brand {
+        font-size: 1.15rem;
+    }
+
+    main.container {
+        padding-top: 1rem !important;
+    }
+}
+
+/* ---------- Beginner-friendly touches ---------- */
+body {
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.btn-lg {
+    padding: 0.8rem 1.5rem;
+    font-size: 1.05rem;
+    border-radius: 0.8rem;
+}
+
+.form-control,
+.form-select {
+    font-size: 1.05rem;
+    padding: 0.65rem 0.9rem;
+}
+
+.sa-stepnum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sa-blue), var(--sa-sky));
+    color: #fff;
+    font-weight: 800;
+    margin-right: 0.55rem;
+    flex: 0 0 auto;
+}
+
+.sa-guide {
+    border-left: 6px solid var(--sa-sky);
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.10), rgba(255, 255, 255, 0.9));
+}
+
+.sa-guide .btn {
+    min-width: 9rem;
+}
+
+/* ---------- Landing hero (home page) ---------- */
+.sa-hero {
+    background: linear-gradient(135deg, #0b1b36 0%, #1d4ed8 58%, #0ea5b7 115%);
+    border-radius: 1.4rem;
+    color: #fff;
+    box-shadow: 0 1.2rem 2.5rem rgba(20, 33, 61, 0.30);
+    position: relative;
+    overflow: hidden;
+}
+
+.sa-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -4rem -6rem auto;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 65%);
+    pointer-events: none;
+}
+
+.sa-hero h1 {
+    color: #fff;
+}
+
+.sa-hero .lead {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.sa-feature-icon {
+    font-size: 1.7rem;
+    line-height: 1;
+}

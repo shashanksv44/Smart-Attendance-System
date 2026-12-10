@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}User Accounts — SmartAttend Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">User Accounts</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_dashboard' %}">← Admin Dashboard</a>
+</div>
+<p class="text-muted">Create faculty/HOD accounts from their management pages; students register themselves. Deactivation also disables the linked profile.</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search username, name, e-mail, USN, Faculty ID…"></div>
+    <div class="col-6 col-md-3"><select name="role" class="form-select"><option value="">All roles</option>{% for v,l in role_choices %}<option value="{{ v }}" {% if request.GET.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2">{% include 'includes/status_filter.html' %}</div>
+    <div class="col-6 col-md-1"><button class="btn btn-outline-dark w-100" type="submit">Search</button></div>
+    <div class="col-6 col-md-2"><a class="btn btn-outline-secondary w-100" href="{% url 'dashboard:admin_users' %}">Clear</a></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th><a href="?{{ sort_links.username }}">Username</a></th><th><a href="?{{ sort_links.name }}">Name</a></th><th><a href="?{{ sort_links.email }}">Email</a></th><th><a href="?{{ sort_links.role }}">Role</a></th><th>Profile ID</th><th><a href="?{{ sort_links.joined }}">Joined</a></th><th><a href="?{{ sort_links.status }}">Status</a></th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in page_obj %}
+        <tr>
+            <td><strong>{{ u.username }}</strong>{% if u.pk == user.pk %} <span class="badge text-bg-primary">You</span>{% endif %}</td>
+            <td>{{ u.get_full_name|default:'—' }}</td>
+            <td>{{ u.email|default:'—' }}</td>
+            <td><span class="badge text-bg-{% if u.role == 'ADMIN' %}dark{% elif u.role == 'HOD' %}primary{% elif u.role == 'FACULTY' %}info{% else %}secondary{% endif %}">{{ u.get_role_display }}</span></td>
+            <td>{% if u.student_profile %}{{ u.student_profile.usn }}{% elif u.faculty_profile %}{{ u.faculty_profile.faculty_id }}{% else %}—{% endif %}</td>
+            <td>{{ u.date_joined|date:'Y-m-d' }}</td>
+            <td>{% include 'includes/active_badge.html' with is_active=u.is_active %}</td>
+            <td>
+                {% if u.pk == user.pk %}
+                    <span class="text-muted small">Current account</span>
+                {% else %}
+                <form method="post" action="{% url 'dashboard:admin_user_toggle_active' u.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-muted text-center py-4">No user accounts match your search.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}
